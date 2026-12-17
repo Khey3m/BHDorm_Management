@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="@color/white">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="OFFICIAL RECEIPT"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:textColor="@color/black"
+        android:layout_marginBottom="16dp"/>
+
+    <TextView
+        android:id="@+id/tvReceiptStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="FULLY PAID"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:textColor="@color/status_green"
+        android:layout_marginBottom="24dp"/>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#DDDDDD"
+        android:layout_marginBottom="16dp"/>
+
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="2"
+        android:rowCount="5">
+
+        <TextView android:text="Tenant:" android:textColor="@color/text_secondary" android:paddingBottom="8dp"/>
+        <TextView android:id="@+id/tvReceiptTenant" android:gravity="end" android:textStyle="bold" android:textColor="@color/black"/>
+
+        <TextView android:text="Room:" android:textColor="@color/text_secondary" android:paddingBottom="8dp"/>
+        <TextView android:id="@+id/tvReceiptRoom" android:gravity="end" android:textColor="@color/black"/>
+
+        <TextView android:text="Stay Duration:" android:textColor="@color/text_secondary" android:paddingBottom="8dp"/>
+        <TextView android:id="@+id/tvReceiptDuration" android:gravity="end" android:textColor="@color/black"/>
+
+        <TextView android:text="Date:" android:textColor="@color/text_secondary" android:paddingBottom="8dp"/>
+        <TextView android:id="@+id/tvReceiptDate" android:gravity="end" android:textColor="@color/black"/>
+
+    </GridLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#DDDDDD"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="TOTAL PAID:"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/black"/>
+        <TextView
+            android:id="@+id/tvReceiptTotal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="₱0.00"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/status_green"/>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Thank you for staying with us!"
+        android:gravity="center"
+        android:layout_marginTop="32dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp"
+        android:fontStyle="italic"/>
+
+</LinearLayout>
