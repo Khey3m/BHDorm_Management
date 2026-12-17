@@ -2,6 +2,8 @@
 
 A native Android academic project for managing a boarding house: tenants, room occupancy, short stays, reservations, rent records, and assigned supplies. Built by Kheirt Michael Sumael with Kotlin, Android XML views, and Room / SQLite.
 
+<img src="docs/screenshots/dashboard.png" width="240" alt="BHDorm running on Android with a fictional boarding house dashboard"> <img src="docs/screenshots/payment.png" width="240" alt="Actual rent balance and initial payment history using fictional records"> <img src="docs/screenshots/room.png" width="240" alt="Room L101 and its persisted assigned inventory">
+
 ## Run the app
 
 Use JDK 21, Android SDK platform 35, and build tools 35.0.0. Android Studio can install the SDK. Set its Gradle JDK to 21, or set `JAVA_HOME` in the terminal. The checked-in wrapper downloads Gradle 8.13 and verifies its SHA-256 checksum. Create an ignored `local.properties` with `sdk.dir` pointing to your Android SDK.
