@@ -23,7 +23,6 @@ class PaymentDetailsActivity : ProtectedActivity() {
         paymentId = intent.getStringExtra("PAYMENT_ID") ?: run { finish(); return }
         setContentView(R.layout.activity_payment_details)
         findViewById<ImageView>(R.id.btnBack).setOnClickListener { finish() }
-        findViewById<EditText>(R.id.etDetailMonths).isEnabled = false
         findViewById<RecyclerView>(R.id.rvTransactions).apply { layoutManager = LinearLayoutManager(this@PaymentDetailsActivity); adapter = transactions }
         findViewById<Button>(R.id.btnAddTransaction).setOnClickListener { button ->
             runAction(button) {
@@ -61,7 +60,7 @@ class PaymentDetailsActivity : ProtectedActivity() {
         findViewById<TextView>(R.id.tvDetailTenantName).text = row.tenantName
         findViewById<TextView>(R.id.tvDetailRoomInfo).text = "Room ${row.roomNumber} · " + if (row.isShortTerm) "₱${Money.text(Money.fromStored(row.dailyRate))} per day" else "₱${Money.text(Money.fromStored(row.monthlyRate))} per month"
         findViewById<TextView>(R.id.detailDurationLabel).text = if (row.isShortTerm) "Days to stay:" else "Months to stay:"
-        findViewById<EditText>(R.id.etDetailMonths).setText((if (row.isShortTerm) row.daysToStay else row.monthsToStay).toString())
+        findViewById<TextView>(R.id.etDetailMonths).text = (if (row.isShortTerm) row.daysToStay else row.monthsToStay).toString()
         findViewById<TextView>(R.id.tvDetailTotalNeeded).text = "Recorded total: ₱${Money.text(summary.total)}"
         findViewById<TextView>(R.id.tvDetailTotalPaid).text = "Total paid: ₱${Money.text(summary.paid)}"
         findViewById<TextView>(R.id.tvDetailBalance).text = "Balance: ₱${Money.text(summary.balance)}"

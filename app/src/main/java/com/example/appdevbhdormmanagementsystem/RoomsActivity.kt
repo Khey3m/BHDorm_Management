@@ -69,7 +69,8 @@ class RoomsActivity : ProtectedActivity() {
         runAction {
             val roomEntities = db.roomDao().getAllRooms()
             val rooms = roomEntities.map { 
-                Room(it.id, it.number, it.status, it.monthlyRate, it.dailyRate, it.roomType)
+                Room(it.id, it.number, it.status, it.monthlyRate, it.dailyRate, it.roomType,
+                    db.roomDao().getRoomInventory(it.id).map { item -> RoomInventoryItem(item.name, item.quantity) }.toMutableList())
             }.toMutableList()
 
             if (rooms.isEmpty()) {

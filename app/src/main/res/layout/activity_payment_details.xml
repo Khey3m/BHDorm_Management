@@ -12,7 +12,7 @@
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/input_stroke" android:layout_marginVertical="12dp" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
           <TextView android:id="@+id/detailDurationLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Months to stay:" android:textColor="@color/text_main" />
-          <EditText android:id="@+id/etDetailMonths" android:layout_width="60dp" android:layout_height="wrap_content" android:inputType="number" android:gravity="center" android:text="1" android:textSize="14sp" android:background="@drawable/bg_edittext" android:padding="4dp" />
+          <TextView android:id="@+id/etDetailMonths" android:layout_width="60dp" android:layout_height="wrap_content" android:gravity="center" android:text="" android:textColor="@color/text_main" android:textSize="16sp" android:padding="4dp" />
         </LinearLayout>
         <TextView android:id="@+id/tvDetailTotalNeeded" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Total Needed: ₱0.00" android:textStyle="bold" android:textColor="@color/text_main" />
         <TextView android:id="@+id/tvDetailTotalPaid" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Total Paid: ₱0.00" android:textColor="@color/status_green" />
@@ -23,7 +23,7 @@
         <Button android:id="@+id/btnPayFullMonth" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pay Monthly Rate (₱0.00)" android:textAllCaps="false" android:layout_marginBottom="12dp" android:background="@drawable/bg_button" app:backgroundTint="@null" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
           <EditText android:id="@+id/etAddAmount" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/bg_edittext" android:hint="Custom Amount" android:paddingHorizontal="16dp" android:inputType="numberDecimal" />
-          <Button android:id="@+id/btnAddTransaction" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="8dp" android:text="Pay" android:textAllCaps="false" android:background="@drawable/bg_button" app:backgroundTint="@null" />
+          <Button android:id="@+id/btnAddTransaction" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="8dp" android:text="Record" android:textAllCaps="false" android:background="@drawable/bg_button" app:backgroundTint="@null" />
         </LinearLayout>
       </LinearLayout>
       <TextView android:id="@+id/tvFullyPaidMsg" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Payment already fully paid." android:textColor="@color/status_green" android:textStyle="bold" android:gravity="center" android:padding="16dp" android:background="@drawable/bg_card" android:backgroundTint="@color/status_green_bg" android:visibility="gone" android:layout_marginBottom="24dp" />

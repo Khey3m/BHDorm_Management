@@ -32,9 +32,14 @@ class DemoAndSessionTest {
     @Test fun protectedActivityFinishesWithoutAnAuthenticatedSession() {
         AuthSession.signedIn = false
         val context = ApplicationProvider.getApplicationContext<Context>()
-        ActivityScenario.launch<DashboardActivity>(Intent(context, DashboardActivity::class.java)).use { scenario ->
-            // A finished dashboard cannot expose its views; MainActivity receives the cleared task.
-            assertEquals(androidx.lifecycle.Lifecycle.State.DESTROYED, scenario.state)
+        val screens = listOf(AddInventoryItemActivity::class.java, AddReservationActivity::class.java,
+            AddRoomActivity::class.java, AddTenantActivity::class.java, CheckInOutActivity::class.java,
+            DashboardActivity::class.java, InventoryActivity::class.java, PaymentDetailsActivity::class.java,
+            PaymentsActivity::class.java, RecordPaymentActivity::class.java, RoomDetailsActivity::class.java,
+            RoomsActivity::class.java, ShortTermCheckInActivity::class.java, TenantsActivity::class.java)
+        for (screen in screens) ActivityScenario.launch<ProtectedActivity>(Intent(context, screen)).use { scenario ->
+            // Verify registration and the sign-in gate for every protected destination.
+            assertEquals(screen.simpleName, androidx.lifecycle.Lifecycle.State.DESTROYED, scenario.state)
         }
     }
 }

@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppdevBHDormManagementSystem">
         <activity
+            android:name=".RoomDetailsActivity"
+            android:exported="false" />
+        <activity
             android:name=".PaymentDetailsActivity"
             android:exported="false" />
         <activity
