@@ -1,205 +1,80 @@
 package com.example.appdevbhdormmanagementsystem
 
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.View
 import android.widget.*
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import java.text.SimpleDateFormat
-import java.util.*
+import com.example.appdevbhdormmanagementsystem.database.*
+import com.example.appdevbhdormmanagementsystem.domain.Money
+import com.example.appdevbhdormmanagementsystem.domain.PaymentTotals
+import java.util.UUID
 
-class PaymentDetailsActivity : AppCompatActivity() {
-    private lateinit var tvTenantName: TextView
-    private lateinit var tvRoomInfo: TextView
-    private lateinit var etMonths: EditText
-    private lateinit var tvTotalNeeded: TextView
-    private lateinit var tvTotalPaid: TextView
-    private lateinit var tvBalance: TextView
-    private lateinit var etAddAmount: EditText
-    private lateinit var btnAddPay: Button
-    private lateinit var btnPayFullMonth: Button
-    private lateinit var layoutAddPayment: View
-    private lateinit var tvFullyPaidMsg: TextView
-    private lateinit var rvTransactions: RecyclerView
-    private lateinit var transAdapter: TransactionAdapter
-
-    private var payment: Payment? = null
-
+class PaymentDetailsActivity : ProtectedActivity() {
+    private val db by lazy { AppDatabase.getDatabase(this) }
+    private var current: PaymentEntity? = null
+    private var totals: PaymentTotals? = null
+    private lateinit var paymentId: String
+    private val transactions = TransactionAdapter(emptyList())
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        if (isFinishing) return
+        paymentId = intent.getStringExtra("PAYMENT_ID") ?: run { finish(); return }
         setContentView(R.layout.activity_payment_details)
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
-
-        val paymentId = intent.getStringExtra("PAYMENT_ID")
-        payment = DataManager.payments.find { it.id == paymentId }
-
-        if (payment == null) {
-            Toast.makeText(this, "Payment record not found", Toast.LENGTH_SHORT).show()
-            finish()
-            return
-        }
-
-        initViews()
-        displayData()
-        setupListeners()
-        setupRecyclerView()
-    }
-
-    private fun initViews() {
-        tvTenantName = findViewById(R.id.tvDetailTenantName)
-        tvRoomInfo = findViewById(R.id.tvDetailRoomInfo)
-        etMonths = findViewById(R.id.etDetailMonths)
-        tvTotalNeeded = findViewById(R.id.tvDetailTotalNeeded)
-        tvTotalPaid = findViewById(R.id.tvDetailTotalPaid)
-        tvBalance = findViewById(R.id.tvDetailBalance)
-        etAddAmount = findViewById(R.id.etAddAmount)
-        btnAddPay = findViewById(R.id.btnAddTransaction)
-        btnPayFullMonth = findViewById(R.id.btnPayFullMonth)
-        layoutAddPayment = findViewById(R.id.layoutAddPayment)
-        tvFullyPaidMsg = findViewById(R.id.tvFullyPaidMsg)
-        rvTransactions = findViewById(R.id.rvTransactions)
-    }
-
-    private fun displayData() {
-        payment?.let {
-            tvTenantName.text = it.tenantName
-            tvRoomInfo.text = "Room ${it.roomNumber} | ₱${it.monthlyRate}/month"
-            etMonths.setText(it.monthsToStay.toString())
-            btnPayFullMonth.text = "Pay Monthly Rate (₱${it.monthlyRate})"
-            updateFinancials()
-        }
-    }
-
-    private fun updateFinancials() {
-        payment?.let { p ->
-            val totalNeeded = p.totalAmountNeeded
-            val totalPaid = p.getTotalPaid()
-            val balance = p.balance
-
-            tvTotalNeeded.text = "Total Needed: ₱%.2f".format(totalNeeded)
-            tvTotalPaid.text = "Total Paid: ₱%.2f".format(totalPaid)
-            tvBalance.text = "Balance: ₱%.2f".format(balance)
-            
-            p.status = if (balance <= 0) "Paid" else "Due"
-
-            if (balance <= 0) {
-                layoutAddPayment.visibility = View.GONE
-                tvFullyPaidMsg.visibility = View.VISIBLE
-                // We only show receipt when it transitions to fully paid or if specifically requested?
-                // The user says "when the paid payment is already like fully paid it should ... show the total and reciept"
-            } else {
-                layoutAddPayment.visibility = View.VISIBLE
-                tvFullyPaidMsg.visibility = View.GONE
-            }
-        }
-    }
-
-    private fun showReceiptDialog() {
-        val view = layoutInflater.inflate(R.layout.layout_receipt, null)
-        val tvName = view.findViewById<TextView>(R.id.tvReceiptTenant)
-        val tvRoom = view.findViewById<TextView>(R.id.tvReceiptRoom)
-        val tvDuration = view.findViewById<TextView>(R.id.tvReceiptDuration)
-        val tvDate = view.findViewById<TextView>(R.id.tvReceiptDate)
-        val tvTotal = view.findViewById<TextView>(R.id.tvReceiptTotal)
-
-        payment?.let {
-            tvName.text = it.tenantName
-            tvRoom.text = "Room ${it.roomNumber}"
-            tvDuration.text = "${it.monthsToStay} months"
-            tvDate.text = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(Date())
-            tvTotal.text = "₱%.2f".format(it.getTotalPaid())
-        }
-
-        AlertDialog.Builder(this)
-            .setView(view)
-            .setPositiveButton("Close", null)
-            .show()
-    }
-
-    private fun setupListeners() {
         findViewById<ImageView>(R.id.btnBack).setOnClickListener { finish() }
-
-        etMonths.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                val newMonths = s.toString().toIntOrNull() ?: 0
-                payment?.monthsToStay = newMonths
-                updateFinancials()
-            }
-        })
-
-        btnPayFullMonth.setOnClickListener {
-            payment?.let { p ->
-                if (p.balance <= 0) {
-                    Toast.makeText(this, "Already fully paid", Toast.LENGTH_SHORT).show()
-                } else {
-                    recordTransaction(p.monthlyRate, "Monthly Rent Payment")
-                }
+        findViewById<EditText>(R.id.etDetailMonths).isEnabled = false
+        findViewById<RecyclerView>(R.id.rvTransactions).apply { layoutManager = LinearLayoutManager(this@PaymentDetailsActivity); adapter = transactions }
+        findViewById<Button>(R.id.btnAddTransaction).setOnClickListener { button ->
+            runAction(button) {
+                val amount = Money.parse(findViewById<EditText>(R.id.etAddAmount).text.toString())
+                DormRepository(db).addPayment(paymentId, amount, UUID.randomUUID().toString())
+                findViewById<EditText>(R.id.etAddAmount).text.clear()
+                refresh()
             }
         }
-
-        btnAddPay.setOnClickListener {
-            val amount = etAddAmount.text.toString().toDoubleOrNull() ?: 0.0
-            payment?.let { p ->
-                if (p.balance <= 0) {
-                    Toast.makeText(this, "Already fully paid", Toast.LENGTH_SHORT).show()
-                } else if (amount > 0) {
-                    if (amount > p.balance) {
-                        Toast.makeText(this, "Amount exceeds balance. Paying ₱${p.balance} instead.", Toast.LENGTH_SHORT).show()
-                        recordTransaction(p.balance, "Final Payment")
-                    } else {
-                        recordTransaction(amount, "Partial Payment")
-                    }
-                    etAddAmount.text.clear()
-                }
+        findViewById<Button>(R.id.btnPayFullMonth).setOnClickListener { button ->
+            runAction(button) {
+                val payment = current ?: error("Reload this payment.")
+                val due = totals?.balance ?: error("Reload this payment.")
+                val rate = Money.fromStored(if (payment.isShortTerm) payment.dailyRate else payment.monthlyRate)
+                DormRepository(db).addPayment(paymentId, minOf(rate, due), UUID.randomUUID().toString())
+                refresh()
             }
         }
-        
-        tvFullyPaidMsg.setOnClickListener {
-            showReceiptDialog()
+        findViewById<TextView>(R.id.tvFullyPaidMsg).setOnClickListener {
+            val row = current ?: return@setOnClickListener
+            val summary = totals ?: return@setOnClickListener
+            AlertDialog.Builder(this).setTitle("Payment summary")
+                .setMessage("${row.tenantName}\nRoom ${row.roomNumber}\nRecorded total: ₱${Money.text(summary.total)}\nPaid: ₱${Money.text(summary.paid)}\nBalance: ₱${Money.text(summary.balance)}\n\nLocal record only; no funds are transferred by this app.")
+                .setPositiveButton("Close", null).show()
         }
+        runAction { refresh() }
     }
-
-    private fun recordTransaction(amount: Double, type: String) {
-        payment?.let { p ->
-            val sdf = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-            val transaction = Transaction(
-                id = UUID.randomUUID().toString(),
-                paymentId = p.id,
-                tenantName = p.tenantName,
-                amount = amount,
-                date = sdf.format(Date()),
-                type = type
-            )
-            DataManager.transactions.add(transaction)
-            updateFinancials()
-            transAdapter.updateData(DataManager.transactions.filter { it.paymentId == p.id })
-            
-            if (p.balance <= 0) {
-                showReceiptDialog()
-            }
+    private suspend fun refresh() {
+        val row = db.paymentDao().find(paymentId) ?: run {
+            Toast.makeText(this, "Payment record no longer exists", Toast.LENGTH_LONG).show(); finish(); return
         }
-    }
-
-    private fun setupRecyclerView() {
-        rvTransactions.layoutManager = LinearLayoutManager(this)
-        val currentPaymentId = payment?.id ?: ""
-        val filteredTrans = DataManager.transactions.filter { it.paymentId == currentPaymentId }
-        transAdapter = TransactionAdapter(filteredTrans)
-        rvTransactions.adapter = transAdapter
+        val ledger = db.paymentDao().transactionsFor(paymentId)
+        val summary = PaymentTotals.forRecord(row, ledger)
+        current = row; totals = summary
+        findViewById<TextView>(R.id.tvDetailTenantName).text = row.tenantName
+        findViewById<TextView>(R.id.tvDetailRoomInfo).text = "Room ${row.roomNumber} · " + if (row.isShortTerm) "₱${Money.text(Money.fromStored(row.dailyRate))} per day" else "₱${Money.text(Money.fromStored(row.monthlyRate))} per month"
+        findViewById<TextView>(R.id.detailDurationLabel).text = if (row.isShortTerm) "Days to stay:" else "Months to stay:"
+        findViewById<EditText>(R.id.etDetailMonths).setText((if (row.isShortTerm) row.daysToStay else row.monthsToStay).toString())
+        findViewById<TextView>(R.id.tvDetailTotalNeeded).text = "Recorded total: ₱${Money.text(summary.total)}"
+        findViewById<TextView>(R.id.tvDetailTotalPaid).text = "Total paid: ₱${Money.text(summary.paid)}"
+        findViewById<TextView>(R.id.tvDetailBalance).text = "Balance: ₱${Money.text(summary.balance)}"
+        if (summary.needsReview) {
+            findViewById<TextView>(R.id.tvDetailTotalNeeded).text = "Older record · original rate or duration needs review"
+            findViewById<TextView>(R.id.tvDetailBalance).text = "Balance unavailable until the original record is reviewed"
+        }
+        findViewById<Button>(R.id.btnPayFullMonth).text = if (row.isShortTerm) "Record next daily amount" else "Record next monthly amount"
+        findViewById<View>(R.id.layoutAddPayment).visibility = if (!summary.needsReview && summary.balance > 0) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.tvFullyPaidMsg).apply {
+            visibility = if (!summary.needsReview && summary.balance <= 0) View.VISIBLE else View.GONE
+            text = "Fully paid · View payment summary"
+        }
+        transactions.updateData(ledger.map { Transaction(it.id, it.paymentId, it.tenantName, it.amount, it.date, it.type) })
     }
 }

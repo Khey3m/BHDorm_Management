@@ -5,58 +5,35 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.appdevbhdormmanagementsystem.database.AppDatabase
-import com.example.appdevbhdormmanagementsystem.database.UserEntity
+import com.example.appdevbhdormmanagementsystem.security.AuthRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class RegisterActivity : AppCompatActivity() {
-    private lateinit var db: AppDatabase
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_register)
-        
-        db = AppDatabase.getDatabase(this)
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
-
-        val etUsername = findViewById<EditText>(R.id.etRegUsername)
-        val etPassword = findViewById<EditText>(R.id.etRegPassword)
-        val btnRegister = findViewById<Button>(R.id.btnConfirmRegister)
-        val btnBackToLogin = findViewById<TextView>(R.id.btnBackToLogin)
-
-        btnRegister.setOnClickListener {
-            val username = etUsername.text.toString().trim()
-            val password = etPassword.text.toString().trim()
-
-            if (username.isNotEmpty() && password.isNotEmpty()) {
-                lifecycleScope.launch {
-                    val existingUser = db.userDao().getUserByUsername(username)
-                    if (existingUser != null) {
-                        Toast.makeText(this@RegisterActivity, "Username already exists", Toast.LENGTH_SHORT).show()
-                    } else {
-                        db.userDao().insertUser(UserEntity(username, password))
-                        Toast.makeText(this@RegisterActivity, "Registration successful!", Toast.LENGTH_SHORT).show()
-                        finish()
-                    }
-                }
-            } else {
-                Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show()
+        fitSystemBars()
+        val username = findViewById<EditText>(R.id.etRegUsername)
+        val password = findViewById<EditText>(R.id.etRegPassword)
+        val button = findViewById<Button>(R.id.btnConfirmRegister)
+        findViewById<TextView>(R.id.btnBackToLogin).setOnClickListener { finish() }
+        button.setOnClickListener {
+            button.isEnabled = false
+            lifecycleScope.launch {
+                try {
+                    AuthRepository(AppDatabase.getDatabase(this@RegisterActivity)).register(username.text.toString().trim(), password.text.toString())
+                    password.text.clear()
+                    Toast.makeText(this@RegisterActivity, "Account created. Sign in to continue.", Toast.LENGTH_LONG).show()
+                    finish()
+                } catch (e: CancellationException) { throw e }
+                catch (e: IllegalArgumentException) { password.error = e.message }
+                catch (_: Exception) { password.error = "Account could not be created. Try again." }
+                finally { button.isEnabled = true }
             }
-        }
-
-        btnBackToLogin.setOnClickListener {
-            finish()
         }
     }
 }

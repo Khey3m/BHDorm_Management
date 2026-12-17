@@ -1,82 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    android:background="@drawable/bg_card"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:padding="12dp">
-
-    <ImageView
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="@drawable/bg_edittext"
-        android:padding="8dp"
-        android:src="@android:drawable/ic_menu_gallery"
-        app:tint="@color/primary_dark"
-        android:contentDescription="Room Icon" />
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tvRoomNumber"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Room 101"
-            android:textColor="@color/text_main"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvMonthlyRate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="₱5,000 / month"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/tvInventoryItems"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Bed, Chair"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tvRoomStatus"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_card"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="2dp"
-        android:text="Available"
-        android:textSize="10sp"
-        android:textStyle="bold" />
-
-    <ImageView
-        android:id="@+id/btnEditRoom"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginStart="8dp"
-        android:src="@android:drawable/ic_menu_edit"
-        app:tint="@color/primary_dark"
-        android:contentDescription="Edit" />
-
-    <ImageView
-        android:id="@+id/btnDeleteRoom"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginStart="8dp"
-        android:src="@android:drawable/ic_menu_delete"
-        app:tint="@color/status_red"
-        android:contentDescription="Delete" />
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:background="@drawable/bg_card" android:gravity="center_vertical" android:orientation="horizontal" android:padding="12dp">
+  <ImageView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_edittext" android:padding="8dp" android:src="@android:drawable/ic_menu_gallery" app:tint="@color/primary_dark" android:contentDescription="Room Icon" />
+  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+    <TextView android:id="@+id/tvRoomNumber" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Room 101" android:textColor="@color/text_main" android:textSize="14sp" android:textStyle="bold" />
+    <TextView android:id="@+id/tvMonthlyRate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="₱5,000 / month" android:textColor="@color/text_secondary" android:textSize="12sp" />
+    <TextView android:id="@+id/tvInventoryItems" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bed, Chair" android:textColor="@color/text_secondary" android:textSize="12sp" />
+  </LinearLayout>
+  <TextView android:id="@+id/tvRoomStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_card" android:paddingHorizontal="8dp" android:paddingVertical="2dp" android:text="Available" android:textSize="10sp" android:textStyle="bold" />
+  <ImageView android:id="@+id/btnEditRoom" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:src="@android:drawable/ic_menu_edit" app:tint="@color/primary_dark" android:contentDescription="Edit" android:padding="12dp" />
+  <ImageView android:id="@+id/btnDeleteRoom" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:src="@android:drawable/ic_menu_delete" app:tint="@color/status_red" android:contentDescription="Delete" android:padding="12dp" />
 </LinearLayout>

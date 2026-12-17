@@ -1,95 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/background_gray"
-    tools:context=".AddReservationActivity">
-
-    <!-- Top Bar -->
-    <LinearLayout
-        android:id="@+id/topBar"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <ImageView
-            android:id="@+id/btnBack"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@android:drawable/ic_menu_revert"
-            app:tint="@color/primary_dark"
-            android:contentDescription="Back" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="Add Reservation"
-            android:textColor="@color/text_main"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp"
-        app:layout_constraintTop_toBottomOf="@id/topBar">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Full Name"
-            android:textColor="@color/text_main"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp"/>
-
-        <EditText
-            android:id="@+id/etReserveName"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_edittext"
-            android:hint="Enter full name"
-            android:paddingHorizontal="16dp"
-            android:textSize="14sp"
-            android:layout_marginBottom="16dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Contact Number"
-            android:textColor="@color/text_main"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp"/>
-
-        <EditText
-            android:id="@+id/etReserveContact"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_edittext"
-            android:hint="Enter contact number"
-            android:paddingHorizontal="16dp"
-            android:textSize="14sp"
-            android:layout_marginBottom="32dp"
-            android:inputType="phone"/>
-
-        <Button
-            android:id="@+id/btnSaveReservation"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_button"
-            android:text="Submit Reservation"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            app:backgroundTint="@null" />
-
-    </LinearLayout>
-
+<?xml version='1.0' encoding='utf-8'?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/background_gray" tools:context=".AddReservationActivity">
+  <LinearLayout android:id="@+id/topBar" android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="16dp" app:layout_constraintTop_toTopOf="parent">
+    <ImageView android:id="@+id/btnBack" android:layout_width="48dp" android:layout_height="48dp" android:src="@android:drawable/ic_menu_revert" app:tint="@color/primary_dark" android:contentDescription="Back" android:padding="12dp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:text="Add Reservation" android:textColor="@color/text_main" android:textSize="18sp" android:textStyle="bold" />
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp" app:layout_constraintTop_toBottomOf="@id/topBar">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Full Name" android:textColor="@color/text_main" android:textStyle="bold" android:layout_marginBottom="8dp" />
+    <EditText android:id="@+id/etReserveName" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/bg_edittext" android:hint="Enter full name" android:paddingHorizontal="16dp" android:textSize="14sp" android:layout_marginBottom="16dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Contact Number" android:textColor="@color/text_main" android:textStyle="bold" android:layout_marginBottom="8dp" />
+    <EditText android:id="@+id/etReserveContact" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/bg_edittext" android:hint="Enter contact number" android:paddingHorizontal="16dp" android:textSize="14sp" android:layout_marginBottom="32dp" android:inputType="phone" />
+    <Button android:id="@+id/btnSaveReservation" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/bg_button" android:text="Submit Reservation" android:textAllCaps="false" android:textColor="@color/white" app:backgroundTint="@null" />
+  </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

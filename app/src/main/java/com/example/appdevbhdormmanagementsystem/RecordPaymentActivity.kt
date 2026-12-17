@@ -5,192 +5,68 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import android.widget.*
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
-import com.example.appdevbhdormmanagementsystem.database.AppDatabase
-import com.example.appdevbhdormmanagementsystem.database.PaymentEntity
-import com.example.appdevbhdormmanagementsystem.database.TransactionEntity
-import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.*
+import com.example.appdevbhdormmanagementsystem.database.*
+import com.example.appdevbhdormmanagementsystem.domain.Money
+import java.util.UUID
 
-class RecordPaymentActivity : AppCompatActivity() {
-    private lateinit var spTenant: Spinner
-    private lateinit var tvRoomInfo: TextView
-    private lateinit var etMonthsToStay: EditText
-    private lateinit var etDownpayment: EditText
-    private lateinit var etAdvancePayment: EditText
-    private lateinit var tvTotalNeeded: TextView
-    private lateinit var tvTotalPaid: TextView
-    private lateinit var tvBalance: TextView
-    
-    private var selectedTenant: Tenant? = null
-    private var selectedRoom: Room? = null
-    private lateinit var db: AppDatabase
-
+class RecordPaymentActivity : ProtectedActivity() {
+    private val db by lazy { AppDatabase.getDatabase(this) }
+    private var tenants = emptyList<TenantEntity>()
+    private var selected: TenantEntity? = null
+    private var room: RoomEntity? = null
+    private lateinit var requestId: String
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        if (isFinishing) return
+        requestId = savedInstanceState?.getString("requestId") ?: UUID.randomUUID().toString()
         setContentView(R.layout.activity_record_payment)
-        
-        db = AppDatabase.getDatabase(this)
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
-
-        initViews()
-        setupTenantSpinner()
-        setupTextWatchers()
-
+        val spinner = findViewById<Spinner>(R.id.spTenant)
+        val save = findViewById<Button>(R.id.btnSave)
+        save.isEnabled = false
         findViewById<ImageView>(R.id.btnBack).setOnClickListener { finish() }
-        findViewById<Button>(R.id.btnSave).setOnClickListener { savePayment() }
-    }
-
-    private fun initViews() {
-        spTenant = findViewById(R.id.spTenant)
-        tvRoomInfo = findViewById(R.id.tvRoomInfo)
-        etMonthsToStay = findViewById(R.id.etMonthsToStay)
-        etDownpayment = findViewById(R.id.etDownpayment)
-        etAdvancePayment = findViewById(R.id.etAdvancePayment)
-        tvTotalNeeded = findViewById(R.id.tvTotalNeeded)
-        tvTotalPaid = findViewById(R.id.tvTotalPaid)
-        tvBalance = findViewById(R.id.tvBalance)
-    }
-
-    private fun setupTenantSpinner() {
-        lifecycleScope.launch {
-            val tenantEntities = db.tenantDao().getAllTenants()
-            val tenants = tenantEntities.map {
-                Tenant(it.id, it.name, it.roomNumber, it.contact, it.status)
-            }
-            val tenantNames = tenants.map { it.name }
-            
-            val adapter = ArrayAdapter(this@RecordPaymentActivity, android.R.layout.simple_spinner_item, tenantNames)
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-            spTenant.adapter = adapter
-
-            spTenant.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                    selectedTenant = tenants[position]
-                    lifecycleScope.launch {
-                        val roomEntities = db.roomDao().getAllRooms()
-                        val roomEntity = roomEntities.find { it.number == selectedTenant?.roomNumber }
-                        selectedRoom = roomEntity?.let {
-                            Room(it.id, it.number, it.status, it.monthlyRate, it.dailyRate, it.roomType)
-                        }
-                        updateRoomInfo()
-                        calculateTotals()
-                    }
+        runAction {
+            val rooms = db.roomDao().getAllRooms()
+            tenants = db.tenantDao().getAllTenants().filter { tenant -> rooms.any { it.number == tenant.roomNumber && it.roomType == "Long-term" } }
+            spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, tenants.map { it.name })
+            save.isEnabled = tenants.isNotEmpty()
+            if (tenants.isEmpty()) findViewById<TextView>(R.id.tvRoomInfo).text = "No long-term tenants. Add a room and tenant first."
+        }
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                selected = tenants.getOrNull(position)
+                runAction {
+                    room = db.roomDao().getAllRooms().singleOrNull { it.number == selected?.roomNumber }
+                    findViewById<TextView>(R.id.tvRoomInfo).text = room?.let { "Room ${it.number} · ₱${it.monthlyRate} per month" } ?: "Room unavailable"
+                    calculate()
                 }
-                override fun onNothingSelected(parent: AdapterView<*>?) {}
             }
+            override fun onNothingSelected(parent: AdapterView<*>?) { selected = null; room = null }
         }
-    }
-
-    private fun updateRoomInfo() {
-        selectedRoom?.let {
-            tvRoomInfo.text = "Room: ${it.number} | Rate: ₱${it.monthlyRate}"
-        } ?: run {
-            tvRoomInfo.text = "Room: - | Rate: ₱0.00"
-        }
-    }
-
-    private fun setupTextWatchers() {
-        val watcher = object : TextWatcher {
+        for (id in listOf(R.id.etMonthsToStay, R.id.etDownpayment, R.id.etAdvancePayment)) findViewById<EditText>(id).addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                calculateTotals()
+            override fun afterTextChanged(s: Editable?) { calculate() }
+        })
+        save.setOnClickListener {
+            runAction(save) {
+                val tenant = selected ?: error("Choose a tenant first.")
+                val months = findViewById<EditText>(R.id.etMonthsToStay).text.toString().toIntOrNull() ?: 0
+                DormRepository(db).recordRent(requestId, tenant.id, months, amount(R.id.etDownpayment), amount(R.id.etAdvancePayment))
+                Toast.makeText(this, "Payment record saved", Toast.LENGTH_SHORT).show()
+                finish()
             }
         }
-        etMonthsToStay.addTextChangedListener(watcher)
-        etDownpayment.addTextChangedListener(watcher)
-        etAdvancePayment.addTextChangedListener(watcher)
     }
-
-    private fun calculateTotals() {
-        val rate = selectedRoom?.monthlyRate?.toDoubleOrNull() ?: 0.0
-        val months = etMonthsToStay.text.toString().toIntOrNull() ?: 0
-        val down = etDownpayment.text.toString().toDoubleOrNull() ?: 0.0
-        val advance = etAdvancePayment.text.toString().toDoubleOrNull() ?: 0.0
-
-        val totalNeeded = rate * months
-        val totalPaid = down + advance
-        val balance = totalNeeded - totalPaid
-
-        tvTotalNeeded.text = "Total Needed: ₱%.2f".format(totalNeeded)
-        tvTotalPaid.text = "Total Paid: ₱%.2f".format(totalPaid)
-        tvBalance.text = "Balance: ₱%.2f".format(balance)
+    private fun amount(id: Int) = Money.parse(findViewById<EditText>(id).text.toString().ifBlank { "0" })
+    private fun calculate() {
+        val current = room ?: return
+        try {
+            val total = Money.total(Money.parse(current.monthlyRate), findViewById<EditText>(R.id.etMonthsToStay).text.toString().toIntOrNull() ?: 0)
+            val paid = Math.addExact(amount(R.id.etDownpayment), amount(R.id.etAdvancePayment))
+            findViewById<TextView>(R.id.tvTotalNeeded).text = "Total rent: ₱${Money.text(total)}"
+            findViewById<TextView>(R.id.tvTotalPaid).text = "Initial payment: ₱${Money.text(paid)}"
+            findViewById<TextView>(R.id.tvBalance).text = "Balance: ₱${Money.text(total-paid)}"
+        } catch (_: IllegalArgumentException) { findViewById<TextView>(R.id.tvTotalNeeded).text = "Enter valid months and amounts." }
     }
-
-    private fun savePayment() {
-        val tenant = selectedTenant ?: return
-        val room = selectedRoom ?: return
-        val months = etMonthsToStay.text.toString().toIntOrNull() ?: 0
-        val down = etDownpayment.text.toString().toDoubleOrNull() ?: 0.0
-        val advance = etAdvancePayment.text.toString().toDoubleOrNull() ?: 0.0
-
-        if (months <= 0) {
-            Toast.makeText(this, "Please enter valid months", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val sdf = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-        val currentDate = sdf.format(Date())
-
-        val totalNeeded = room.monthlyRate.toDouble() * months
-        val totalPaid = down + advance
-        val status = if (totalPaid >= totalNeeded) "Paid" else "Due"
-
-        val paymentId = UUID.randomUUID().toString()
-        val paymentEntity = PaymentEntity(
-            id = paymentId,
-            tenantId = tenant.id,
-            tenantName = tenant.name,
-            roomNumber = room.number,
-            monthlyRate = room.monthlyRate.toDouble(),
-            monthsToStay = months,
-            daysToStay = 0,
-            downpayment = down,
-            advancePayment = advance,
-            date = currentDate,
-            status = status,
-            isShortTerm = false
-        )
-
-        lifecycleScope.launch {
-            db.paymentDao().insertPayment(paymentEntity)
-
-            // RECORD INITIAL TRANSACTIONS
-            if (down > 0) {
-                db.paymentDao().insertTransaction(TransactionEntity(
-                    id = UUID.randomUUID().toString(),
-                    paymentId = paymentId,
-                    tenantName = tenant.name,
-                    amount = down,
-                    date = currentDate,
-                    type = "Initial Downpayment"
-                ))
-            }
-            if (advance > 0) {
-                db.paymentDao().insertTransaction(TransactionEntity(
-                    id = UUID.randomUUID().toString(),
-                    paymentId = paymentId,
-                    tenantName = tenant.name,
-                    amount = advance,
-                    date = currentDate,
-                    type = "Advance Payment"
-                ))
-            }
-
-            Toast.makeText(this@RecordPaymentActivity, "Payment recorded successfully", Toast.LENGTH_SHORT).show()
-            finish()
-        }
-    }
+    override fun onSaveInstanceState(outState: Bundle) { outState.putString("requestId", requestId); super.onSaveInstanceState(outState) }
 }

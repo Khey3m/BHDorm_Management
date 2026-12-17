@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -17,8 +19,8 @@ import androidx.room.RoomDatabase
         CheckInOutRecordEntity::class,
         RoomInventoryItemEntity::class
     ],
-    version = 1,
-    exportSchema = false
+    version = 2,
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
@@ -30,6 +32,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun checkInOutDao(): CheckInOutDao
 
     companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE payments ADD COLUMN dailyRate REAL NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE check_in_out ADD COLUMN stayId TEXT NOT NULL DEFAULT ''")
+            }
+        }
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
@@ -39,7 +47,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "dorm_management_db"
-                ).build()
+                ).addMigrations(MIGRATION_1_2).build()
                 INSTANCE = instance
                 instance
             }

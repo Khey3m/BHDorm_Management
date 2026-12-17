@@ -12,7 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.appdevbhdormmanagementsystem.database.AppDatabase
 import kotlinx.coroutines.launch
 
-class DashboardActivity : AppCompatActivity() {
+class DashboardActivity : ProtectedActivity() {
     private lateinit var tvTotalTenants: TextView
     private lateinit var tvRoomsAvailable: TextView
     private lateinit var tvPaymentsDue: TextView
@@ -20,6 +20,7 @@ class DashboardActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (isFinishing) return
         enableEdgeToEdge()
         setContentView(R.layout.activity_dashboard)
         
@@ -31,6 +32,11 @@ class DashboardActivity : AppCompatActivity() {
             insets
         }
 
+        findViewById<android.widget.Button>(R.id.btnSignOut).setOnClickListener {
+            AuthSession.signedIn = false
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); finish()
+        }
+        if (BuildConfig.PORTFOLIO_DEMO) findViewById<TextView>(R.id.dashboardTitle).text = "BHDorm · Demo"
         tvTotalTenants = findViewById(R.id.tvTotalTenants)
         tvRoomsAvailable = findViewById(R.id.tvRoomsAvailable)
         tvPaymentsDue = findViewById(R.id.tvPaymentsDue)
@@ -62,14 +68,14 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     private fun updateStats() {
-        lifecycleScope.launch {
+        runAction {
             val tenants = db.tenantDao().getAllTenants()
             val rooms = db.roomDao().getAllRooms()
             val payments = db.paymentDao().getAllPayments()
 
             tvTotalTenants.text = tenants.size.toString()
             tvRoomsAvailable.text = rooms.count { it.status == "Available" }.toString()
-            tvPaymentsDue.text = payments.count { it.status == "Due" }.toString()
+            tvPaymentsDue.text = payments.count { com.example.appdevbhdormmanagementsystem.domain.PaymentTotals.forRecord(it, db.paymentDao().transactionsFor(it.id)).status != "Paid" }.toString()
         }
     }
 }

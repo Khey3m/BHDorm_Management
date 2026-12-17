@@ -1,15 +1,6 @@
 package com.example.appdevbhdormmanagementsystem
 
-object DataManager {
-    val tenants = mutableListOf<Tenant>()
-    val rooms = mutableListOf<Room>()
-    val payments = mutableListOf<Payment>()
-    val transactions = mutableListOf<Transaction>()
-    val inventory = mutableListOf<InventoryItem>()
-    val checkInOutRecords = mutableListOf<CheckInOutRecord>()
-    val reservations = mutableListOf<Reservation>()
-    val users = mutableMapOf("admin" to "1234") // Default user
-}
+// UI models only. Persistent records are loaded from Room rather than global lists.
 
 data class Tenant(
     val id: String,
@@ -46,18 +37,24 @@ data class Payment(
     var advancePayment: Double, // Initial advance
     var date: String,
     var status: String,
-    var isShortTerm: Boolean = false
+    var isShortTerm: Boolean = false,
+    var dailyRate: Double = 0.0,
+    var ledgerTransactions: List<Transaction> = emptyList()
 ) {
-    val totalAmountNeeded: Double get() = if (isShortTerm) (monthlyRate * daysToStay / 30.0) else (monthlyRate * monthsToStay)
+    val totalAmountNeeded: Double get() = com.example.appdevbhdormmanagementsystem.domain.Money.asDouble(
+        com.example.appdevbhdormmanagementsystem.domain.Money.total(com.example.appdevbhdormmanagementsystem.domain.Money.fromStored(if (isShortTerm) dailyRate else monthlyRate), if (isShortTerm) daysToStay else monthsToStay))
     
     fun getTotalPaid(): Double {
-        val additionalPaid = DataManager.transactions
-            .filter { it.paymentId == id }
-            .sumOf { it.amount }
-        return downpayment + advancePayment + additionalPaid
+        val money = com.example.appdevbhdormmanagementsystem.domain.Money
+        val additional = ledgerTransactions.filter { it.paymentId == id && it.type !in com.example.appdevbhdormmanagementsystem.domain.PaymentTotals.INITIAL_TYPES }
+            .fold(0L) { sum, row -> Math.addExact(sum, money.fromStored(row.amount)) }
+        return money.asDouble(Math.addExact(Math.addExact(money.fromStored(downpayment), money.fromStored(advancePayment)), additional))
     }
 
-    val balance: Double get() = totalAmountNeeded - getTotalPaid()
+    val balance: Double get() {
+        val money = com.example.appdevbhdormmanagementsystem.domain.Money
+        return money.asDouble(money.fromStored(totalAmountNeeded) - money.fromStored(getTotalPaid()))
+    }
 }
 
 data class Transaction(
@@ -73,7 +70,8 @@ data class InventoryItem(
     val id: String,
     var name: String,
     var totalQuantity: Int,
-    var availableQuantity: Int
+    var availableQuantity: Int,
+    var locations: String = ""
 )
 
 data class Reservation(

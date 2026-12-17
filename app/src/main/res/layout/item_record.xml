@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="18dp" android:layout_marginBottom="12dp">
+    <TextView android:id="@+id/recordTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/text_main" />
+    <TextView android:id="@+id/recordDetail" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:layout_marginTop="8dp" android:textColor="@color/text_secondary" />
+    <Button android:id="@+id/recordAction" android:layout_width="wrap_content" android:layout_height="48dp" android:textAllCaps="false" android:layout_marginTop="10dp" />
+</LinearLayout>

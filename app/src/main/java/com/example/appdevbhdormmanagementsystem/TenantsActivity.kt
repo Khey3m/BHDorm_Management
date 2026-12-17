@@ -17,13 +17,14 @@ import com.example.appdevbhdormmanagementsystem.database.TenantEntity
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
 
-class TenantsActivity : AppCompatActivity() {
+class TenantsActivity : ProtectedActivity() {
     private lateinit var adapter: TenantAdapter
     private lateinit var tvEmptyState: TextView
     private lateinit var db: AppDatabase
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (isFinishing) return
         enableEdgeToEdge()
         setContentView(R.layout.activity_tenants)
         
@@ -57,7 +58,7 @@ class TenantsActivity : AppCompatActivity() {
     }
 
     private fun updateList() {
-        lifecycleScope.launch {
+        runAction {
             val tenants = db.tenantDao().getAllTenants()
             val tenantList = tenants.map { 
                 Tenant(it.id, it.name, it.roomNumber, it.contact, it.status)
@@ -73,16 +74,9 @@ class TenantsActivity : AppCompatActivity() {
     }
 
     private fun deleteTenant(tenant: Tenant) {
-        lifecycleScope.launch {
-            // Find the room and update its status
-            val rooms = db.roomDao().getAllRooms()
-            val room = rooms.find { it.number == tenant.roomNumber }
-            if (room != null) {
-                db.roomDao().insertRoom(room.copy(status = "Available"))
-            }
-            
-            db.tenantDao().deleteTenant(TenantEntity(tenant.id, tenant.name, tenant.roomNumber, tenant.contact, tenant.status))
-            updateList()
-        }
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Delete tenant?").setMessage("Tenants with payment history are retained for review.")
+            .setNegativeButton("Cancel", null).setPositiveButton("Delete") { _, _ -> runAction {
+                com.example.appdevbhdormmanagementsystem.database.DormRepository(db).deleteTenant(tenant.id); updateList()
+            } }.show()
     }
 }

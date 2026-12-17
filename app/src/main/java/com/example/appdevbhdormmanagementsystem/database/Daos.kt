@@ -28,6 +28,12 @@ interface TenantDao {
 
 @Dao
 interface RoomDao {
+    @Query("SELECT * FROM rooms WHERE id = :id")
+    suspend fun find(id: String): RoomEntity?
+    @Query("SELECT * FROM room_inventory WHERE autoId = :id")
+    suspend fun inventoryAssignment(id: Int): RoomInventoryItemEntity?
+    @Query("SELECT * FROM room_inventory")
+    suspend fun allAssignments(): List<RoomInventoryItemEntity>
     @Query("SELECT * FROM rooms")
     suspend fun getAllRooms(): List<RoomEntity>
 
@@ -49,6 +55,14 @@ interface RoomDao {
 
 @Dao
 interface PaymentDao {
+    @Query("SELECT * FROM payments WHERE id = :id")
+    suspend fun find(id: String): PaymentEntity?
+    @Query("SELECT * FROM transactions WHERE paymentId = :paymentId ORDER BY rowid")
+    suspend fun transactionsFor(paymentId: String): List<TransactionEntity>
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    suspend fun transaction(id: String): TransactionEntity?
+    @Query("DELETE FROM transactions WHERE paymentId = :paymentId")
+    suspend fun deleteTransactionsFor(paymentId: String)
     @Query("SELECT * FROM payments")
     suspend fun getAllPayments(): List<PaymentEntity>
 
@@ -79,7 +93,7 @@ interface InventoryDao {
 
 @Dao
 interface ReservationDao {
-    @Query("SELECT * FROM reservations")
+    @Query("SELECT * FROM reservations ORDER BY rowid")
     suspend fun getAllReservations(): List<ReservationEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -91,7 +105,9 @@ interface ReservationDao {
 
 @Dao
 interface CheckInOutDao {
-    @Query("SELECT * FROM check_in_out")
+    @Query("SELECT * FROM check_in_out WHERE id = :id")
+    suspend fun find(id: String): CheckInOutRecordEntity?
+    @Query("SELECT * FROM check_in_out ORDER BY rowid")
     suspend fun getAllRecords(): List<CheckInOutRecordEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

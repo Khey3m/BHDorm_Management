@@ -5,48 +5,21 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import java.text.SimpleDateFormat
-import java.util.*
+import com.example.appdevbhdormmanagementsystem.database.AppDatabase
+import com.example.appdevbhdormmanagementsystem.database.DormRepository
 
-class AddReservationActivity : AppCompatActivity() {
+class AddReservationActivity : ProtectedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        if (isFinishing) return
         setContentView(R.layout.activity_add_reservation)
-        
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
-
-        val etName = findViewById<EditText>(R.id.etReserveName)
-        val etContact = findViewById<EditText>(R.id.etReserveContact)
-        val btnSave = findViewById<Button>(R.id.btnSaveReservation)
-
         findViewById<ImageView>(R.id.btnBack).setOnClickListener { finish() }
-
-        btnSave.setOnClickListener {
-            val name = etName.text.toString().trim()
-            val contact = etContact.text.toString().trim()
-
-            if (name.isNotEmpty() && contact.isNotEmpty()) {
-                val sdf = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-                val reservation = Reservation(
-                    id = UUID.randomUUID().toString(),
-                    tenantName = name,
-                    contact = contact,
-                    date = sdf.format(Date())
-                )
-                DataManager.reservations.add(reservation)
-                Toast.makeText(this, "Reservation submitted!", Toast.LENGTH_SHORT).show()
+        val save = findViewById<Button>(R.id.btnSaveReservation)
+        save.setOnClickListener {
+            runAction(save) {
+                DormRepository(AppDatabase.getDatabase(this)).reserve(findViewById<EditText>(R.id.etReserveName).text.toString(), findViewById<EditText>(R.id.etReserveContact).text.toString())
+                Toast.makeText(this, "Reservation saved", Toast.LENGTH_SHORT).show()
                 finish()
-            } else {
-                Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show()
             }
         }
     }

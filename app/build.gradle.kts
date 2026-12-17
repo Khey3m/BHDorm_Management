@@ -12,13 +12,32 @@ android {
         applicationId = "com.example.appdevbhdormmanagementsystem"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    flavorDimensions += "mode"
+    productFlavors {
+        create("standard") {
+            dimension = "mode"
+            buildConfigField("boolean", "PORTFOLIO_DEMO", "false")
+        }
+        create("portfolio") {
+            dimension = "mode"
+            applicationIdSuffix = ".portfolio"
+            versionNameSuffix = "-demo"
+            buildConfigField("boolean", "PORTFOLIO_DEMO", "true")
+        }
+    }
+    buildFeatures { buildConfig = true }
+
     buildTypes {
+        getByName("debug") {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -36,7 +55,11 @@ android {
     }
 }
 
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
 dependencies {
+    // Lightweight PBKDF2-SHA256 keeps Android API 24 support without a JCA provider fallback.
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -55,4 +78,5 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
 }

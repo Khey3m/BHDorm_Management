@@ -29,16 +29,8 @@ class InventoryAdapter(
         holder.tvName.text = item.name
         holder.tvQuantity.text = "Total: ${item.totalQuantity} | Available: ${item.availableQuantity}"
         
-        // Find where these items are located
-        val locations = mutableListOf<String>()
-        DataManager.rooms.forEach { room ->
-            room.items.find { it.name == item.name }?.let {
-                locations.add("Room ${room.number}(${it.quantity})")
-            }
-        }
-        
-        holder.tvRoom.text = if (locations.isEmpty()) "Not assigned to any room" else "Located in: ${locations.joinToString(", ")}"
-        
+        holder.tvRoom.text = item.locations.ifBlank { "Not assigned to a room" }
+
         holder.btnDelete.setOnClickListener { onDeleteClick(item) }
     }
 

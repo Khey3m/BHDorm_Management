@@ -17,13 +17,14 @@ import com.example.appdevbhdormmanagementsystem.database.InventoryItemEntity
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
 
-class InventoryActivity : AppCompatActivity() {
+class InventoryActivity : ProtectedActivity() {
     private lateinit var adapter: InventoryAdapter
     private lateinit var tvEmptyState: TextView
     private lateinit var db: AppDatabase
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (isFinishing) return
         enableEdgeToEdge()
         setContentView(R.layout.activity_inventory)
         
@@ -57,10 +58,12 @@ class InventoryActivity : AppCompatActivity() {
     }
 
     private fun updateList() {
-        lifecycleScope.launch {
+        runAction {
             val itemEntities = db.inventoryDao().getAllInventory()
+            val assignments = db.roomDao().allAssignments()
+            val rooms = db.roomDao().getAllRooms()
             val inventory = itemEntities.map {
-                InventoryItem(it.id, it.name, it.totalQuantity, it.availableQuantity)
+                InventoryItem(it.id, it.name, it.totalQuantity, it.availableQuantity, assignments.filter { row -> row.name.equals(it.name, true) }.joinToString { row -> "Room ${rooms.find { room -> room.id == row.roomId }?.number ?: "?"}: ${row.quantity}" })
             }.toMutableList()
 
             if (inventory.isEmpty()) {
@@ -73,11 +76,9 @@ class InventoryActivity : AppCompatActivity() {
     }
 
     private fun deleteInventoryItem(item: InventoryItem) {
-        lifecycleScope.launch {
-            val entities = db.inventoryDao().getAllInventory()
-            val entity = entities.find { it.id == item.id }
-            entity?.let { db.inventoryDao().deleteInventoryItem(it) }
-            updateList()
-        }
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Delete inventory item?").setMessage("Return all assigned stock first.")
+            .setNegativeButton("Cancel", null).setPositiveButton("Delete") { _, _ -> runAction {
+                com.example.appdevbhdormmanagementsystem.database.DormRepository(db).deleteInventory(item.id); updateList()
+            } }.show()
     }
 }

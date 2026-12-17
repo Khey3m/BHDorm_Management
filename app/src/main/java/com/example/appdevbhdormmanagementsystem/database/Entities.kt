@@ -2,6 +2,7 @@ package com.example.appdevbhdormmanagementsystem.database
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.ColumnInfo
 
 @Entity(tableName = "users")
 data class UserEntity(
@@ -41,7 +42,8 @@ data class PaymentEntity(
     val advancePayment: Double,
     val date: String,
     val status: String,
-    val isShortTerm: Boolean
+    val isShortTerm: Boolean,
+    @ColumnInfo(defaultValue = "0") val dailyRate: Double = 0.0
 )
 
 @Entity(tableName = "transactions")
@@ -79,7 +81,8 @@ data class CheckInOutRecordEntity(
     val room: String,
     val date: String,
     val type: String,
-    val stayType: String
+    val stayType: String,
+    @ColumnInfo(defaultValue = "''") val stayId: String = ""
 )
 
 @Entity(tableName = "room_inventory")

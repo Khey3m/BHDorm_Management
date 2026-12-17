@@ -17,13 +17,14 @@ import com.example.appdevbhdormmanagementsystem.database.RoomEntity
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
 
-class RoomsActivity : AppCompatActivity() {
+class RoomsActivity : ProtectedActivity() {
     private lateinit var adapter: RoomAdapter
     private lateinit var tvEmptyState: TextView
     private lateinit var db: AppDatabase
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (isFinishing) return
         enableEdgeToEdge()
         setContentView(R.layout.activity_rooms)
         
@@ -65,7 +66,7 @@ class RoomsActivity : AppCompatActivity() {
     }
 
     private fun updateList() {
-        lifecycleScope.launch {
+        runAction {
             val roomEntities = db.roomDao().getAllRooms()
             val rooms = roomEntities.map { 
                 Room(it.id, it.number, it.status, it.monthlyRate, it.dailyRate, it.roomType)
@@ -81,11 +82,9 @@ class RoomsActivity : AppCompatActivity() {
     }
 
     private fun deleteRoom(room: Room) {
-        // In a real app, you might want to check if room is occupied
-        lifecycleScope.launch {
-            // Room deletion not explicitly in RoomDao yet, adding a generic insert/update pattern or I can add Delete to RoomDao
-            // Since I didn't add Delete to RoomDao in the previous step, I should probably update RoomDao first or just use a query.
-            // Wait, I did add @Delete to TenantDao. I should check RoomDao.
-        }
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Delete room?").setMessage("Only unoccupied rooms without history or assignments can be deleted.")
+            .setNegativeButton("Cancel", null).setPositiveButton("Delete") { _, _ -> runAction {
+                com.example.appdevbhdormmanagementsystem.database.DormRepository(db).deleteRoom(room.id); updateList()
+            } }.show()
     }
 }

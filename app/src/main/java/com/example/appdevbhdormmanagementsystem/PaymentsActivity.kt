@@ -17,13 +17,14 @@ import com.example.appdevbhdormmanagementsystem.database.PaymentEntity
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
 
-class PaymentsActivity : AppCompatActivity() {
+class PaymentsActivity : ProtectedActivity() {
     private lateinit var adapter: PaymentAdapter
     private lateinit var tvEmptyState: TextView
     private lateinit var db: AppDatabase
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (isFinishing) return
         enableEdgeToEdge()
         setContentView(R.layout.activity_payments)
         
@@ -58,13 +59,14 @@ class PaymentsActivity : AppCompatActivity() {
     }
 
     private fun updateList() {
-        lifecycleScope.launch {
+        runAction {
             val paymentEntities = db.paymentDao().getAllPayments()
+            val ledger = db.paymentDao().getAllTransactions()
             val payments = paymentEntities.map {
                 Payment(
                     it.id, it.tenantId, it.tenantName, it.roomNumber,
                     it.monthlyRate, it.monthsToStay, it.daysToStay,
-                    it.downpayment, it.advancePayment, it.date, it.status, it.isShortTerm
+                    it.downpayment, it.advancePayment, it.date, com.example.appdevbhdormmanagementsystem.domain.PaymentTotals.forRecord(it, ledger).status, it.isShortTerm, it.dailyRate, ledger.filter { row -> row.paymentId == it.id }.map { row -> Transaction(row.id,row.paymentId,row.tenantName,row.amount,row.date,row.type) }
                 )
             }.toMutableList()
 
@@ -78,11 +80,9 @@ class PaymentsActivity : AppCompatActivity() {
     }
 
     private fun deletePayment(payment: Payment) {
-        lifecycleScope.launch {
-            val entities = db.paymentDao().getAllPayments()
-            val entity = entities.find { it.id == payment.id }
-            entity?.let { db.paymentDao().deletePayment(it) }
-            updateList()
-        }
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Delete payment record?").setMessage("This deletes the local payment and its transaction records.")
+            .setNegativeButton("Cancel", null).setPositiveButton("Delete") { _, _ -> runAction {
+                com.example.appdevbhdormmanagementsystem.database.DormRepository(db).deletePayment(payment.id); updateList()
+            } }.show()
     }
 }

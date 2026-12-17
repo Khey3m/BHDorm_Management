@@ -32,9 +32,9 @@ class PaymentAdapter(
         val payment = payments[position]
         holder.tvName.text = payment.tenantName
         holder.tvRoom.text = "Room ${payment.roomNumber}"
-        holder.tvDetails.text = "${payment.monthsToStay} months | Total: ₱%.2f".format(payment.totalAmountNeeded)
+        holder.tvDetails.text = if (payment.status == "Needs review") "Older record · rate or duration needs review" else "${if (payment.isShortTerm) "${payment.daysToStay} days" else "${payment.monthsToStay} months"} | Total: ₱%.2f".format(payment.totalAmountNeeded)
         
-        if (payment.balance > 0) {
+        if (payment.status != "Needs review" && payment.balance > 0) {
             holder.tvBalance.text = "Balance: ₱%.2f".format(payment.balance)
             holder.tvBalance.visibility = View.VISIBLE
         } else {
