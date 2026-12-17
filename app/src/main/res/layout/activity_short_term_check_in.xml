@@ -4,7 +4,7 @@
     <ImageView android:id="@+id/btnBack" android:layout_width="48dp" android:layout_height="48dp" android:src="@android:drawable/ic_menu_revert" app:tint="@color/primary_dark" android:contentDescription="Back" android:padding="12dp" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:text="Short-term Check-In" android:textColor="@color/text_main" android:textSize="18sp" android:textStyle="bold" />
   </LinearLayout>
-  <ScrollView android:layout_width="match_parent" android:layout_height="0dp" app:layout_constraintBottom_toTopOf="@id/btnSave" app:layout_constraintTop_toBottomOf="@id/topBar">
+  <ScrollView android:layout_width="match_parent" android:layout_height="0dp" app:layout_constraintBottom_toTopOf="@id/btnSaveCheckIn" app:layout_constraintTop_toBottomOf="@id/topBar">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
       <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Guest Name" android:textColor="@color/text_main" android:textStyle="bold" android:layout_marginBottom="8dp" />
       <EditText android:id="@+id/etGuestName" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/bg_edittext" android:hint="Enter guest name" android:paddingHorizontal="16dp" android:textSize="14sp" android:layout_marginBottom="16dp" />
